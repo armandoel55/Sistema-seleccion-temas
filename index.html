@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Sistema de Evaluación de Temas | FCE · FCA · FCAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --blue: #1E5FA8;
+      --blue-light: #EBF2FC;
+      --blue-mid: #3B7DD8;
+      --teal: #0D7B6E;
+      --teal-light: #E4F5F2;
+      --amber: #B45309;
+      --amber-light: #FEF3CD;
+      --gray-50: #F8F8F6;
+      --gray-100: #F0EFEB;
+      --gray-200: #E2E1DB;
+      --gray-400: #9E9D95;
+      --gray-600: #5C5B55;
+      --gray-900: #1C1C1A;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.05);
+      --font: 'DM Sans', sans-serif;
+      --font-display: 'DM Serif Display', serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .sst-wrap { font-family: var(--font); background: var(--gray-50); color: var(--gray-900); min-height: 100vh; }
+
+    .sst-hdr {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 62px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .sst-hdr-logo {
+      width: 36px; height: 36px;
+      background: var(--blue);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 17px; flex-shrink: 0;
+    }
+    .sst-hdr-title { font-size: 15px; font-weight: 600; color: var(--gray-900); letter-spacing: -.01em; }
+    .sst-hdr-sub { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+    .sst-hdr-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+    .sst-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--gray-200);
+      background: #fff;
+      color: var(--gray-600);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: var(--font);
+      transition: all .15s ease;
+      letter-spacing: -.01em;
+    }
+    .sst-btn:hover { background: var(--gray-50); border-color: var(--gray-400); color: var(--gray-900); }
+    .sst-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .sst-btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .sst-btn-primary:hover { background: #174d8a; border-color: #174d8a; color: #fff; }
+    .sst-btn-sm { padding: 7px 16px; font-size: 12px; }
+
+    .sst-screen { display: none; }
+    .sst-screen.active { display: block; }
+    .sst-main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .sst-entry-hero { text-align: center; margin-bottom: 2.5rem; padding-top: 1rem; }
+    .sst-entry-hero h1 { font-family: var(--font-display); font-size: 34px; color: var(--gray-900); margin-bottom: .5rem; letter-spacing: -.02em; }
+    .sst-entry-hero p { font-size: 15px; color: var(--gray-600); line-height: 1.6; max-width: 420px; margin: 0 auto; }
+    .sst-entry-card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 2rem; max-width: 520px; margin: 0 auto; box-shadow: var(--shadow-sm); }
+
+    .sst-lbl { font-size: 12px; font-weight: 500; color: var(--gray-600); margin-bottom: 6px; display: block; letter-spacing: .03em; text-transform: uppercase; }
+
+    .sst-fac-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .sst-fac-card {
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+      padding: 14px; cursor: pointer; background: #fff; text-align: center;
+      transition: all .15s ease;
+    }
+    .sst-fac-card:hover { border-color: var(--blue); background: var(--blue-light); }
+    .sst-fac-card.sel { border-color: var(--blue); background: var(--blue-light); box-shadow: 0 0 0 3px rgba(30,95,168,.12); }
+    .sst-fac-pill {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: var(--radius-pill); margin-bottom: 7px;
+      letter-spacing: .03em;
+    }
+    .sst-pill-fce { background: #DBEAFE; color: #1D4ED8; }
+    .sst-pill-fca { background: #D1FAE5; color: #065F46; }
+    .sst-pill-fcag { background: #FEF3C7; color: #92400E; }
+    .sst-fac-label { font-size: 12px; font-weight: 500; color: var(--gray-600); line-height: 1.4; }
+
+    .sst-teacher-section { margin-bottom: 1.5rem; }
+    .sst-teacher-list { display: flex; flex-direction: column; gap: 6px; margin-top: .5rem; }
+    .sst-teacher-opt {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md); cursor: pointer; background: #fff;
+      transition: all .15s; font-size: 14px; color: var(--gray-900); font-weight: 400;
+    }
+    .sst-teacher-opt:hover { border-color: var(--blue); background: var(--blue-light); }
+    .sst-teacher-opt.sel { border-color: var(--blue); background: var(--blue-light); }
+    .sst-teacher-opt .sst-radio {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--gray-400); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .sst-teacher-opt.sel .sst-radio { border-color: var(--blue); background: var(--blue); }
+    .sst-teacher-opt.sel .sst-radio::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; display: block; }
+
+    .sst-err-msg { font-size: 12px; color: #DC2626; margin-bottom: .75rem; display: none; padding: 8px 12px; background: #FEF2F2; border-radius: var(--radius-sm); border: 1px solid #FCA5A5; }
+
+    .sst-bc { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gray-400); margin-bottom: 1.5rem; }
+    .sst-bc a { color: var(--gray-600); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+    .sst-bc a:hover { color: var(--blue); }
+
+    .sst-profile-card {
+      background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg);
+      padding: 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+    }
+    .sst-avatar {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 14px;
+    }
+    .sst-profile-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+    .sst-profile-name { font-size: 16px; font-weight: 600; color: var(--gray-900); letter-spacing: -.01em; }
+    .sst-profile-sub { 
+      font-size: 12px; 
+      color: var(--gray-500); 
+      margin-top: 2px; 
+      text-align: left; 
+      line-height: 1.3;
+    }
+    .sst-info-note {
+      font-size: 13px; color: var(--gray-600); padding: 11px 14px;
+      background: var(--blue-light); border-radius: var(--radius-sm);
+      line-height: 1.5; margin-bottom: 1.25rem;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .sst-info-note i { flex-shrink: 0; margin-top: 1px; color: var(--blue); }
+
+    .sst-gtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .sst-gtab {
+      padding: 6px 16px; border-radius: var(--radius-pill);
+      border: 1.5px solid var(--gray-200); background: #fff;
+      font-size: 13px; font-weight: 500; cursor: pointer; color: var(--gray-600);
+      transition: all .12s;
+    }
+    .sst-gtab:hover { border-color: var(--gray-400); }
+    .sst-gtab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .sst-topics-wrap { display: flex; flex-direction: column; gap: 12px; margin: 1.5rem 0; }
+    .sst-topic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      background: #fff;
+      transition: all .15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .sst-topic-item:hover { border-color: var(--blue); background: var(--blue-light); }
+    .sst-topic-item.active-topic { border-color: var(--blue); background: var(--blue-light); }
+    .sst-topic-chk {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 2px solid var(--gray-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+    .sst-topic-num { 
+      font-size: 12px; 
+      font-weight: 600; 
+      color: var(--gray-500); 
+      letter-spacing: .03em; 
+      text-transform: uppercase; 
+      margin-bottom: 6px; 
+    }
+    .sst-topic-text { 
+      font-size: 16px; 
+      font-weight: 500; 
+      color: var(--gray-900); 
+      line-height: 1.45; 
+      letter-spacing: -0.2px;
+    }
+
+    .sst-score-section { 
+      background: #fff; 
+      border: 1px solid var(--gray-200); 
+      border-radius: var(--radius-lg); 
+      padding: 1.5rem; 
+      margin-top: 0.75rem;
+      margin-bottom: 0;
+      box-shadow: var(--shadow-sm); 
+    }
+    .sst-score-title { font-size: 15px; font-weight: 600; color: var(--blue); margin-bottom: .5rem; }
+    .sst-score-sub { font-size: 12px; color: var(--gray-400); margin-bottom: 1rem; }
+    .sst-score-criteria { display: flex; flex-direction: column; gap: 14px; }
+    .sst-criterion { display: flex; flex-direction: column; gap: 8px; }
+    .sst-crit-label { font-size: 13px; font-weight: 500; color: var(--gray-900); display: flex; justify-content: space-between; align-items: center; }
+    .sst-crit-label span { font-size: 12px; color: var(--gray-400); font-weight: 400; }
+    .sst-star-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sst-star-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gray-200);
+      background: #fff; cursor: pointer; font-size: 14px; font-weight: 600;
+      color: var(--gray-600); display: flex; align-items: center; justify-content: center;
+      transition: all .12s; font-family: var(--font);
+    }
+    .sst-star-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+    .sst-star-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .sst-footer-bar {
+      background: #fff; border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .sst-sel-count-label { font-size: 12px; color: var(--gray-400); font-weight: 500; letter-spacing: .03em; text-transform: uppercase; }
+    .sst-sel-count-val { font-size: 24px; font-weight: 600; color: var(--gray-900); line-height: 1; letter-spacing: -.02em; }
+    .sst-sel-count-val small { font-size: 14px; font-weight: 400; color: var(--gray-400); }
+
+    .sst-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 1.5rem;
+      backdrop-filter: blur(2px);
+    }
+    .sst-modal-overlay.open { display: flex; }
+    .sst-modal {
+      background: #fff; border-radius: var(--radius-lg); padding: 2rem;
+      max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto;
+      box-shadow: var(--shadow-md); border: 1px solid var(--gray-200);
+    }
+    .sst-modal-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 1rem; }
+    .sst-modal-icon-ok { background: #D1FAE5; color: #065F46; }
+    .sst-modal-icon-q { background: var(--blue-light); color: var(--blue); }
+    .sst-modal-title { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: .5rem; letter-spacing: -.01em; }
+    .sst-modal-body { font-size: 14px; color: var(--gray-600); line-height: 1.7; margin-bottom: 1.5rem; }
+    .sst-modal-body strong { color: var(--gray-900); }
+    .sst-modal-acts { display: flex; gap: 8px; justify-content: flex-end; }
+    .sst-modal-selected { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1rem; margin: .75rem 0 1rem; max-height: 200px; overflow-y: auto; }
+    .sst-modal-topic-row { font-size: 13px; color: var(--gray-900); padding: 8px 0; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--gray-200); }
+    .sst-modal-topic-row:last-child { border-bottom: none; }
+    .sst-modal-topic-num { font-size: 11px; font-weight: 600; color: var(--blue); min-width: 28px; margin-top: 2px; }
+
+    .sst-nav-tabs { display: flex; border-bottom: 1px solid var(--gray-200); margin-bottom: 1.5rem; overflow-x: auto; }
+    .sst-nav-tab { padding: 10px 18px; font-size: 13px; font-weight: 500; color: var(--gray-400); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; letter-spacing: -.01em; transition: color .12s; }
+    .sst-nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .sst-nav-tab:hover { color: var(--gray-900); }
+    .sst-results-card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); overflow-x: auto; }
+    .sst-rtable { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    .sst-rtable th { text-align: left; font-size: 11px; font-weight: 600; color: var(--gray-400); padding: 6px 10px; border-bottom: 1px solid var(--gray-200); letter-spacing: .04em; text-transform: uppercase; }
+    .sst-rtable td { padding: 11px 10px; border-bottom: 1px solid var(--gray-100); color: var(--gray-900); vertical-align: middle; }
+    .sst-rtable tr:last-child td { border-bottom: none; }
+    .sst-rtable tr:hover td { background: var(--gray-50); }
+    .sst-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); letter-spacing: .03em; }
+    .sst-badge-fce { background: #DBEAFE; color: #1D4ED8; }
+    .sst-badge-fca { background: #D1FAE5; color: #065F46; }
+    .sst-badge-fcag { background: #FEF3C7; color: #92400E; }
+    .sst-chip-done { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: var(--radius-pill); background: #D1FAE5; color: #065F46; }
+    .sst-chip-pend { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: var(--radius-pill); background: #FEF3C7; color: #92400E; }
+    .sst-score-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--blue-light); color: var(--blue); }
+    .sst-empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-400); }
+    .sst-empty-state i { font-size: 40px; margin-bottom: .75rem; display: block; }
+    .sst-empty-state p { font-size: 14px; }
+    .sst-top-topic { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+    .sst-top-topic:last-child { margin-bottom: 0; }
+    .sst-top-num { font-size: 11px; font-weight: 600; color: var(--blue); min-width: 16px; flex-shrink: 0; margin-top: 2px; }
+
+    @media(max-width:600px){
+      .sst-hdr { padding: 0 1rem; }
+      .sst-main { padding: 1.25rem 1rem; }
+      .sst-fac-grid { grid-template-columns: 1fr; }
+      .sst-entry-hero h1 { font-size: 26px; }
+      .sst-topic-text { font-size: 14px; }
+      .sst-star-btn { width: 36px; height: 36px; font-size: 13px; }
+    }
+    .sst-profile-row > div:first-of-type { text-align: left !important; }
+    .sst-profile-sub { text-align: left !important; }
+
+    .ranking-box {
+      background: linear-gradient(135deg, #E8F4FD 0%, #DBEAFE 100%);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-top: 20px;
+      border: 1px solid var(--blue-light);
+    }
+    .ranking-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ranking-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(30,95,168,0.15);
+    }
+    .ranking-item:last-child { border-bottom: none; }
+    .ranking-position {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--blue);
+      min-width: 45px;
+    }
+    .ranking-tema {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-900);
+    }
+    .ranking-puntaje {
+      background: var(--blue);
+      color: white;
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="sst-wrap">
+  <header class="sst-hdr">
+    <div class="sst-hdr-logo"><i class="ti ti-school"></i></div>
+    <div>
+      <div class="sst-hdr-title">Evaluación de Temas</div>
+      <div class="sst-hdr-sub">FCE · FCA · FCAG</div>
+    </div>
+    <div class="sst-hdr-right">
+      <button class="sst-btn sst-btn-sm" onclick="sstGoResults()"><i class="ti ti-chart-bar"></i> Ver resultados</button>
+    </div>
+  </header>
+
+  <!-- PANTALLA 1: IDENTIFICACIÓN -->
+  <div class="sst-screen active" id="sst-screen-entry">
+    <div class="sst-main">
+      <div class="sst-entry-hero"><h1>Bienvenido/a</h1><p>Selecciona tu nombre y facultad para comenzar. Luego calificarás los temas.</p></div>
+      <div class="sst-entry-card">
+        <label class="sst-lbl">Selecciona tu facultad</label>
+        <div class="sst-fac-grid">
+          <div class="sst-fac-card" onclick="sstSelectFac('FCE', this)"><span class="sst-fac-pill sst-pill-fce">FCE</span><div class="sst-fac-label">Ciencias<br>Económicas</div></div>
+          <div class="sst-fac-card" onclick="sstSelectFac('FCA', this)"><span class="sst-fac-pill sst-pill-fca">FCA</span><div class="sst-fac-label">Ciencias<br>Administrativas</div></div>
+          <div class="sst-fac-card" onclick="sstSelectFac('FCAG', this)"><span class="sst-fac-pill sst-pill-fcag">FCAG</span><div class="sst-fac-label">Ciencias<br>Agrarias</div></div>
+        </div>
+        <div class="sst-teacher-section" id="sst-teacher-section" style="display:none">
+          <label class="sst-lbl">Selecciona tu nombre</label>
+          <div class="sst-teacher-list" id="sst-teacher-list"></div>
+        </div>
+        <div class="sst-err-msg" id="sst-entry-err"></div>
+        <button class="sst-btn sst-btn-primary" onclick="sstSubmitEntry()" style="width:100%;justify-content:center;margin-top:.25rem"><i class="ti ti-arrow-right"></i> Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: EVALUACIÓN -->
+  <div class="sst-screen" id="sst-screen-select">
+    <div class="sst-main">
+      <div class="sst-bc"><a href="#" onclick="sstGoEntry();return false"><i class="ti ti-arrow-left"></i> Inicio</a><i class="ti ti-chevron-right" style="font-size:11px"></i><span id="sst-bc-name">Docente</span></div>
+      <div class="sst-profile-card">
+        <div class="sst-profile-row">
+          <div class="sst-avatar" id="sst-sel-ava"></div>
+          <div style="flex:1">
+            <div class="sst-profile-name" id="sst-sel-name"></div>
+            <div class="sst-profile-sub" id="sst-sel-sub"></div>
+          </div>
+          <span class="sst-badge" id="sst-sel-badge"></span>
+        </div>
+        <div class="sst-info-note"><i class="ti ti-info-circle"></i><span>Haz clic en cualquier tema para calificarlo con los criterios. Al finalizar, se seleccionarán automáticamente los <strong>2 temas con mayor puntaje</strong>.</span></div>
+        <label class="sst-lbl" id="sst-facultyLabel" style="margin-bottom:8px; display:none;">Facultad-Temas</label>
+        <div class="sst-gtabs" id="sst-facultyTabs" style="display:none;"></div>
+        <div class="sst-gtabs" id="sst-groupTabs"></div>
+      </div>
+      <div class="sst-topics-wrap" id="sst-topicsList"></div>
+      
+      <!-- Panel de ranking -->
+      <div class="ranking-box" id="ranking-box">
+        <div class="ranking-title"><i class="ti ti-trophy"></i> Temas con mayor puntaje (seleccionados automáticamente)</div>
+        <div id="ranking-list">Califica al menos 2 temas para ver el ranking</div>
+      </div>
+      
+      <div class="sst-footer-bar">
+        <div><div class="sst-sel-count-label">Temas calificados</div><div class="sst-sel-count-val"><span id="sst-selCount">0</span></div></div>
+        <button class="sst-btn sst-btn-primary" id="sst-btnConfirm" onclick="sstOpenConfirm()" disabled><i class="ti ti-check"></i> Confirmar puntajes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 3: RESULTADOS -->
+  <div class="sst-screen" id="sst-screen-results">
+    <div class="sst-main">
+      <div class="sst-bc"><a href="#" onclick="sstGoEntry();return false"><i class="ti ti-arrow-left"></i> Inicio</a><i class="ti ti-chevron-right" style="font-size:11px"></i><span>Resultados</span></div>
+      <div class="sst-nav-tabs"><div class="sst-nav-tab active" onclick="sstFilterResults('all',this)">Todos</div><div class="sst-nav-tab" onclick="sstFilterResults('FCE',this)">FCE</div><div class="sst-nav-tab" onclick="sstFilterResults('FCA',this)">FCA</div><div class="sst-nav-tab" onclick="sstFilterResults('FCAG',this)">FCAG</div></div>
+      <div class="sst-results-card"><div id="sst-results-body"></div></div>
+    </div>
+  </div>
+
+  <div class="sst-modal-overlay" id="sst-modal-overlay"><div class="sst-modal"><div class="sst-modal-icon" id="sst-modal-icon"></div><div class="sst-modal-title" id="sst-modal-title"></div><div class="sst-modal-body" id="sst-modal-body"></div><div class="sst-modal-acts" id="sst-modal-acts"></div></div></div>
+</div>
+
+<script>
+(function() {
+  var TEACHERS = [
+    { id:'t1', name:'Leyton Vite Nestor Daniel',        faculty:'FCE',  role:'Docente Tutor' },
+    { id:'t2', name:'Moran Quijije Eduardo Erasmo',      faculty:'FCE',  role:'Docente Tutor' },
+    { id:'t3', name:'Lopez Bohorquez Mabel Estefania',   faculty:'FCE',  role:'Docente Tutor' },
+    { id:'t4', name:'Ramos Mosquera Ivan Edmundo',       faculty:'FCAG', role:'Docente Tutor' },
+    { id:'t5', name:'Cordova Herrera Carlos Vicente',    faculty:'FCA',  role:'Docente Tutor' },
+    { id:'t6', name:'Moreira Basurto Clemente',          faculty:'FCA',  role:'Docente Tutor' }
+  ];
+
+  var CRITERIA = [
+    { id:'c1', label:'Pertinencia con el proyecto de vinculación', max:5 },
+    { id:'c2', label:'Impacto social y comunitario',               max:5 },
+    { id:'c3', label:'Aplicabilidad práctica para productores',    max:5 },
+    { id:'c4', label:'Innovación y dinamismo del tema',            max:5 }
+  ];
+
+  var TOPICS = {
+    FCE: {
+      'Grupo 1':['La importancia de organizar los gastos en los cultivos','Cómo ahorrar dinero durante la producción agrícola','El apoyo de la economía en la agricultura','Errores financieros que afectan a los cultivos en Ecuador','Beneficios de planificar antes de sembrar'],
+      'Grupo 2':['Comparación de ganancias usando semillas certificadas y semillas reciclada','Análisis de Sensibilidad por Baja de Germinación y Resiembra en Espejos de Agua','Análisis de costos y ganancias en la producción agrícola','Evaluación Técnica y Económica del Uso de Semilla Certificada frente a Semilla Guardada en el Cultivo de Arroz','Importancia del uso adecuado de fertilizantes en la rentabilidad del cultivo de arroz'],
+      'Grupo 3':['El precio del arroz en tiempos de inundación','La recuperación económica después de una inundación','Cómo recuperar la inversión con menos sacos de arroz','Cómo recuperar lo invertido después de una inundación','Cómo vender el arroz a un mejor precio'],
+      'Grupo 4':['Manejo Postcosecha y Conservación del Grano','Costos de Producción y Comercialización','Estrategias de Negociación y Comercialización del Arroz','Intervención del Estado en el mercado del arroz','Intervención del Estado y Programas de Apoyo al Sector Arrocero']
+    },
+    FCA: {
+      'Grupo 1':['Registro contable básico para el control de costos, ventas e ingresos','Uso de datos contables simples para la toma de decisiones financieras','El registro financiero como herramienta para mejorar la productividad del cultivo','Planificación de la producción y organización financiera para comercialización','Planificación financiera y evaluación de rentabilidad agrícola'],
+      'Grupo 2':['Uso de libretas y formatos simples para el control de gastos agrícolas','Registro básico de gastos agrícolas en la producción de arroz','Elaboración de presupuestos agrícolas básicos para pequeños productores','Uso eficiente de insumos agrícolas para la reducción de costos','Importancia de la capacitación de trabajadores agrícolas'],
+      'Grupo 3':['La bodega arrocera: cómo guardar la cosecha y registrar las entradas','Cuidando los insumos: control de salidas y aplicación de agroquímicos','Alerta de pérdidas: identificación de daños postcosecha y su registro','El inventario PEPS aplicado al arrozal','El balance de la bodega: cuadre físico vs. cuadre en papel'],
+      'Grupo 4':['Manejo postcosecha y almacenamiento eficiente','Criterios de calidad del arroz para mejorar la comercialización','Planificación de reinversión de ganancias agrícolas','Estrategias colectivas para mejorar la negociación y venta del arroz','Toma de decisiones financieras ante eventos inesperados']
+    },
+    FCAG: {
+      'Grupo 1':['Manejo Postcosecha y Conservación del Grano','Costos de Producción y Comercialización','Estrategias de Negociación y Comercialización del Arroz','Intervención del Estado en el mercado del arroz','Intervención del Estado y Programas de Apoyo al Sector Arrocero'],
+      'Grupo 2':['Tecnologías para el secado del arroz','Uso eficiente del agua en cultivo','Fertilización orgánica en arroz','Control de malezas postcosecha','Almacenamiento hermético'],
+      'Grupo 3':['Asociatividad arrocera','Comercialización justa','Seguros agrícolas','Manejo integrado de plagas','Rotación de cultivos'],
+      'Grupo 4':['Innovación en cosecha','Digitalización del agro','Buenas prácticas agrícolas','Trazabilidad del arroz','Mercados locales']
+    }
+  };
+
+  var FAC_COLORS = {
+    FCE:  { avaBg:'#DBEAFE', avaText:'#1D4ED8', badgeCls:'sst-badge-fce' },
+    FCA:  { avaBg:'#D1FAE5', avaText:'#065F46', badgeCls:'sst-badge-fca' },
+    FCAG: { avaBg:'#FEF3C7', avaText:'#92400E', badgeCls:'sst-badge-fcag' }
+  };
+
+  var state = { 
+    teacher: null, 
+    currentGroup: '', 
+    topicsFaculty: '', 
+    currentTopic: null,
+    scores: {}, 
+    saved: {} 
+  };
+  
+  try { var d = localStorage.getItem('sst_v5'); if(d) state.saved = JSON.parse(d); } catch(e){}
+  function persist() { try { localStorage.setItem('sst_v5', JSON.stringify(state.saved)); } catch(e){} }
+
+  var selectedFac = '';
+  var selectedTeacherId = '';
+
+  function showScreen(id) { document.querySelectorAll('.sst-screen').forEach(function(s){ s.classList.remove('active'); }); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+  window.sstGoEntry = function() { showScreen('sst-screen-entry'); };
+  window.sstGoResults = function() { renderResults('all'); showScreen('sst-screen-results'); };
+
+  window.sstSelectFac = function(f, el) {
+    selectedFac = f;
+    selectedTeacherId = '';
+    document.querySelectorAll('.sst-fac-card').forEach(function(c){ c.classList.remove('sel'); });
+    el.classList.add('sel');
+    renderTeacherList(f);
+  };
+
+  function renderTeacherList(fac) {
+    var sec  = document.getElementById('sst-teacher-section');
+    var list = document.getElementById('sst-teacher-list');
+    var teachers = TEACHERS.filter(function(t){ return t.faculty === fac; });
+    list.innerHTML = teachers.map(function(t){
+      return '<div class="sst-teacher-opt" id="sst-topt-' + t.id + '" onclick="sstSelectTeacher(\'' + t.id + '\',this)">'
+        + '<div class="sst-radio"></div>'
+        + '<div>'
+        + '<div style="font-size:14px;font-weight:500;color:var(--gray-900)">' + t.name + '</div>'
+        + '<div style="font-size:12px;color:var(--gray-400);margin-top:1px">' + t.role + '</div>'
+        + '</div></div>';
+    }).join('');
+    sec.style.display = 'block';
+  }
+
+  window.sstSelectTeacher = function(id, el) {
+    selectedTeacherId = id;
+    document.querySelectorAll('.sst-teacher-opt').forEach(function(o){ o.classList.remove('sel'); });
+    el.classList.add('sel');
+  };
+
+  window.sstSubmitEntry = function() {
+    if (!selectedFac) { showError('Selecciona tu facultad.'); return; }
+    if (!selectedTeacherId) { showError('Selecciona tu nombre.'); return; }
+    document.getElementById('sst-entry-err').style.display = 'none';
+    var t = TEACHERS.find(function(x){ return x.id === selectedTeacherId; });
+    state.teacher = t;
+    var existing = state.saved[t.id] || null;
+    state.scores = existing ? (existing.allScores || {}) : {};
+    var groups = Object.keys(TOPICS[t.faculty] || {});
+    state.currentGroup = groups[0] || '';
+    state.topicsFaculty = t.faculty;
+    state.currentTopic = null;
+    loadSelectScreen(t);
+    showScreen('sst-screen-select');
+  };
+
+  function showError(msg) { var err = document.getElementById('sst-entry-err'); err.textContent = msg; err.style.display = 'block'; }
+  function getInitials(name) { var p = name.trim().split(/\s+/); return p.length >= 2 ? (p[0][0] + p[1][0]).toUpperCase() : name.substring(0,2).toUpperCase(); }
+
+  function loadSelectScreen(t) {
+    var fc = FAC_COLORS[t.faculty];
+    document.getElementById('sst-bc-name').textContent = t.name;
+    document.getElementById('sst-sel-name').textContent = t.name;
+    document.getElementById('sst-sel-sub').innerHTML = t.role + ' · ' + t.faculty;
+    var ava = document.getElementById('sst-sel-ava');
+    ava.style.background = fc.avaBg;
+    ava.style.color = fc.avaText;
+    ava.textContent = getInitials(t.name);
+    var badge = document.getElementById('sst-sel-badge');
+    badge.className = 'sst-badge ' + fc.badgeCls;
+    badge.textContent = t.faculty;
+
+    var facTabs = document.getElementById('sst-facultyTabs');
+    var facLabel = document.getElementById('sst-facultyLabel');
+    
+    if (t.id === 't4') {
+      facTabs.style.display = 'flex';
+      facLabel.style.display = 'block';
+      var faculties = ['FCA', 'FCE'];
+      if (!state.topicsFaculty || (state.topicsFaculty !== 'FCA' && state.topicsFaculty !== 'FCE')) {
+        state.topicsFaculty = 'FCA';
+      }
+      facTabs.innerHTML = faculties.map(function(f){
+        return '<div class="sst-gtab' + (f === state.topicsFaculty ? ' active' : '') + '" onclick="selectTopicsFaculty(\'' + f + '\',this)">' + f + '</div>';
+      }).join('');
+    } else {
+      facTabs.style.display = 'none';
+      facLabel.style.display = 'none';
+      facTabs.innerHTML = '';
+      state.topicsFaculty = t.faculty;
+    }
+
+    var facultyForGroups = state.topicsFaculty || t.faculty;
+    var groups = Object.keys(TOPICS[facultyForGroups] || {});
+    if (!groups.includes(state.currentGroup)) {
+      state.currentGroup = groups[0] || '';
+    }
+    var tabs = document.getElementById('sst-groupTabs');
+    tabs.innerHTML = groups.map(function(g){
+      return '<div class="sst-gtab' + (g === state.currentGroup ? ' active' : '') + '" onclick="selectGroup(\'' + g + '\',this)">' + g + '</div>';
+    }).join('');
+    
+    renderTopics();
+  }
+
+ window.selectTopicsFaculty = function(fac, el) {
+  if (!state.teacher || state.teacher.id !== 't4') { return; }
+    state.topicsFaculty = fac;
+    document.querySelectorAll('#sst-facultyTabs .sst-gtab').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    var groups = Object.keys(TOPICS[fac] || {});
+    state.currentGroup = groups[0] || '';
+    var tabs = document.getElementById('sst-groupTabs');
+    tabs.innerHTML = groups.map(function(g){
+      return '<div class="sst-gtab' + (g === state.currentGroup ? ' active' : '') + '" onclick="selectGroup(\'' + g + '\',this)">' + g + '</div>';
+    }).join('');
+    state.currentTopic = null;
+    renderTopics();
+    var existingScoreSection = document.getElementById('sst-score-section');
+    if (existingScoreSection) existingScoreSection.remove();
+  }
+
+window.selectGroup = function(g, el) {
+  console.log("Seleccionando grupo:", g);
+  state.currentGroup = g;
+  
+  // Actualizar clase active en los tabs
+  document.querySelectorAll('#sst-groupTabs .sst-gtab').forEach(function(tab){
+    tab.classList.remove('active');
+  });
+  el.classList.add('active');
+  
+  state.currentTopic = null;
+  
+  // Eliminar sección de calificación si existe
+  var existingScoreSection = document.getElementById('sst-score-section');
+  if (existingScoreSection) existingScoreSection.remove();
+  
+  // Renderizar los nuevos temas
+  renderTopics();
+}
+
+  function sstSafeAttr(str) { return str.replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+function renderTopics() {
+  console.log("Renderizando temas para grupo:", state.currentGroup);
+  console.log("Facultad:", state.topicsFaculty);
+  
+  var facultyTopics = TOPICS[state.topicsFaculty];
+  if (!facultyTopics) {
+    console.error("No se encontraron temas para la facultad:", state.topicsFaculty);
+    return;
+  }
+  
+  var topics = facultyTopics[state.currentGroup] || [];
+  console.log("Temas encontrados:", topics.length);
+  
+  var list = document.getElementById('sst-topicsList');
+  if (!list) {
+    console.error("No se encontró el elemento sst-topicsList");
+    return;
+  }
+  
+  if (topics.length === 0) {
+    list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-400);">No hay temas disponibles para este grupo</div>';
+    return;
+  }
+  
+  list.innerHTML = topics.map(function(tp, i){
+    var puntaje = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+    var isActive = (state.currentTopic === tp);
+    var safeTp = tp.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    
+    return '<div class="sst-topic-item' + (isActive ? ' active-topic' : '') + '" onclick="selectTopicForRating(\'' + safeTp + '\')">'
+      + '<div class="sst-topic-chk" style="background:' + (puntaje > 0 ? 'var(--blue)' : 'var(--gray-200)') + '; border-color:' + (puntaje > 0 ? 'var(--blue)' : 'var(--gray-200)') + ';">'
+      + (puntaje > 0 ? '<i class="ti ti-star" style="font-size:13px;color:#fff"></i>' : '')
+      + '</div>'
+      + '<div style="flex:1;min-width:0">'
+      + '<div class="sst-topic-num">Tema ' + (i+1) + ' · Puntaje actual: <strong style="color:var(--blue)">' + puntaje + ' / 20 pts</strong></div>'
+      + '<div class="sst-topic-text">' + tp + '</div>'
+      + '</div></div>';
+  }).join('');
+  
+  updateRanking();
+  updateFooter();
+  
+  // Mostrar sección de calificación si hay un tema seleccionado
+  if (state.currentTopic) {
+    showScoreSection(state.currentTopic);
+  }
+}
+  
+window.selectTopicForRating = function(tp) {
+  console.log("Seleccionando tema:", tp);
+  state.currentTopic = tp;
+  renderTopics();
+};
+
+  
+  function showScoreSection(tp) {
+    var existingSection = document.getElementById('sst-score-section');
+    if (existingSection) existingSection.remove();
+    
+    // Encontrar el elemento del tema seleccionado para insertar después de él
+    var topicItems = document.querySelectorAll('.sst-topic-item');
+    var targetItem = null;
+    for (var i = 0; i < topicItems.length; i++) {
+      if (topicItems[i].textContent.includes(tp.substring(0, 30))) {
+        targetItem = topicItems[i];
+        break;
+      }
+    }
+    
+    var section = document.createElement('div');
+    section.id = 'sst-score-section';
+    section.className = 'sst-score-section';
+    
+    var temaTotal = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+    var shortTp = tp.length > 50 ? tp.substring(0,50) + '…' : tp;
+    
+    section.innerHTML = '<div class="sst-score-title">Calificando: ' + shortTp + '</div>'
+      + '<div class="sst-score-sub">Cada criterio se califica del 1 al 5 (máx 20 pts por tema)</div>'
+      + '<div class="sst-score-criteria" id="sst-score-criteria"></div>';
+    
+    if (targetItem && targetItem.parentNode) {
+      targetItem.parentNode.insertBefore(section, targetItem.nextSibling);
+    } else {
+      var container = document.getElementById('sst-topicsList');
+      container.parentNode.insertBefore(section, container.nextSibling);
+    }
+    
+    var crit = document.getElementById('sst-score-criteria');
+    if (crit) {
+      crit.innerHTML = CRITERIA.map(function(c){
+        var cur = (state.scores[tp] || {})[c.id] || 0;
+        return '<div class="sst-criterion">'
+          + '<div class="sst-crit-label">' + c.label + ' <span>máx. ' + c.max + ' pts</span></div>'
+          + '<div class="sst-star-row">'
+          + [1,2,3,4,5].map(function(v){
+              return '<button class="sst-star-btn' + (cur == v ? ' active' : '') + '" onclick="setScore(\'' + sstSafeAttr(tp) + '\',\'' + c.id + '\',' + v + ')">' + v + '</button>';
+            }).join('')
+          + '</div></div>';
+      }).join('');
+    }
+  }
+  
+  window.setScore = function(tp, cid, val) {
+    if (!state.scores[tp]) state.scores[tp] = {};
+    state.scores[tp][cid] = (state.scores[tp][cid] === val) ? 0 : val;
+    showScoreSection(tp);
+    renderTopics();
+  };
+  
+  function updateRanking() {
+    var topics = (TOPICS[state.topicsFaculty] || {})[state.currentGroup] || [];
+    var puntajes = [];
+    
+    topics.forEach(function(tp){
+      var puntaje = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+      puntajes.push({ tema: tp, puntaje: puntaje });
+    });
+    
+    puntajes.sort(function(a,b){ return b.puntaje - a.puntaje; });
+    var mejores = puntajes.slice(0, 2);
+    var temasConPuntaje = puntajes.filter(function(p){ return p.puntaje > 0; }).length;
+    
+    var rankingDiv = document.getElementById('ranking-list');
+    if (temasConPuntaje === 0) {
+      rankingDiv.innerHTML = '<div style="color: var(--gray-500); text-align: center; padding: 10px;">Los 2 temas con mayor puntaje se mostrarán aquí</div>';
+    } else {
+      rankingDiv.innerHTML = mejores.map(function(m, idx){
+        return '<div class="ranking-item">'
+          + '<div class="ranking-position">' + (idx+1) + '°</div>'
+          + '<div class="ranking-tema">' + (m.tema.length > 55 ? m.tema.substring(0,52) + '…' : m.tema) + '</div>'
+          + '<div class="ranking-puntaje">' + m.puntaje + ' pts</div>'
+          + '</div>';
+      }).join('');
+    }
+  }
+  
+  function updateFooter() {
+    var topics = (TOPICS[state.topicsFaculty] || {})[state.currentGroup] || [];
+    var temasCalificados = 0;
+    topics.forEach(function(tp){
+      var puntaje = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+      if (puntaje > 0) temasCalificados++;
+    });
+    
+    document.getElementById('sst-selCount').textContent = temasCalificados;
+    var puedeConfirmar = temasCalificados >= 2;
+    document.getElementById('sst-btnConfirm').disabled = !puedeConfirmar;
+  }
+
+  window.sstOpenConfirm = function() {
+    var topics = (TOPICS[state.topicsFaculty] || {})[state.currentGroup] || [];
+    var puntajes = [];
+    
+    topics.forEach(function(tp){
+      var puntaje = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+      puntajes.push({ tema: tp, puntaje: puntaje });
+    });
+    
+    puntajes.sort(function(a,b){ return b.puntaje - a.puntaje; });
+    var mejores = puntajes.slice(0, 2);
+    
+    if (mejores.length < 2 || mejores[1].puntaje === 0) {
+      showModal('question', 'Calificación insuficiente', 'Debes calificar al menos 2 temas con puntaje mayor a 0 para confirmar.', [{ label:'Entendido', cls:'sst-btn sst-btn-primary', fn:'closeModal()' }]);
+      return;
+    }
+    
+    var modalBody = '<strong>' + state.teacher.name + '</strong> ha calificado los siguientes temas:<br>'
+      + '<div class="sst-modal-selected">'
+      + mejores.map(function(m, idx){
+        return '<div class="sst-modal-topic-row">'
+          + '<span class="sst-modal-topic-num">' + (idx+1) + '°</span>'
+          + '<span style="flex:1">' + (m.tema.length > 60 ? m.tema.substring(0,57) + '…' : m.tema) + '</span>'
+          + '<span class="sst-score-pill">' + m.puntaje + ' pts</span>'
+          + '</div>';
+      }).join('')
+      + '</div>Los <strong>2 temas con mayor puntaje</strong> serán seleccionados automáticamente. ¿Confirmar?';
+    
+    showModal('question', 'Confirmar puntajes', modalBody,
+      [ { label:'Cancelar', cls:'sst-btn', fn:'closeModal()' }, 
+        { label:'Sí, confirmar', cls:'sst-btn sst-btn-primary', fn:'saveSelection()' } ]
+    );
+  };
+
+window.saveSelection = function() {
+    var t = state.teacher;
+    var topics = (TOPICS[state.topicsFaculty] || {})[state.currentGroup] || [];
+    var puntajes = [];
+    
+    topics.forEach(function(tp){
+      var puntaje = state.scores[tp] ? Object.values(state.scores[tp]).reduce(function(a,b){ return a+b; }, 0) : 0;
+      puntajes.push({ tema: tp, puntaje: puntaje });
+    });
+    
+    puntajes.sort(function(a,b){ return b.puntaje - a.puntaje; });
+    var mejores = puntajes.slice(0, 2);
+    var temasSeleccionados = mejores.map(function(m){ return m.tema; });
+    var puntajesSeleccionados = mejores.map(function(m){ return m.puntaje; });
+    
+    var data = {
+      id: t.id,
+      name: t.name,
+      faculty: t.faculty,
+      role: t.role,
+      group: state.currentGroup,
+      topics: temasSeleccionados,
+      topicsScores: puntajesSeleccionados,
+      allScores: JSON.parse(JSON.stringify(state.scores)),
+      totalScore: (puntajesSeleccionados[0] || 0) + (puntajesSeleccionados[1] || 0),
+      timestamp: Date.now(),
+      status: "completed"
+    };
+    
+    state.saved[t.id] = data;
+    persist();
+    closeModal();
+    
+    setTimeout(function(){
+      showModal('ok', '¡Guardado correctamente!', 
+        'Se han seleccionado los 2 temas con mayor puntaje:<br><br>'
+        + '<strong>🥇 1°:</strong> ' + (mejores[0] ? mejores[0].tema.substring(0,50) + ' (' + mejores[0].puntaje + ' pts)' : 'Ninguno') + '<br>'
+        + '<strong>🥈 2°:</strong> ' + (mejores[1] ? mejores[1].tema.substring(0,50) + ' (' + mejores[1].puntaje + ' pts)' : 'No hay segundo tema'),
+        [{ label:'Volver al inicio', cls:'sst-btn sst-btn-primary', fn:'sstGoEntry();closeModal()' }]);
+    }, 100);
+  }
+
+  function renderResults(filter) {
+    var body = document.getElementById('sst-results-body');
+    var entries = Object.values(state.saved).filter(function(e){ return filter === 'all' || e.faculty === filter; });
+    if (!entries.length) { 
+      body.innerHTML = '<div class="sst-empty-state"><i class="ti ti-inbox"></i><p>Sin registros aún</p></div>'; 
+      return; 
+    }
+    var totalTemasEscogidos = 0;
+    entries.forEach(function(e){
+      if (e.topics && e.topics.length === 2) { totalTemasEscogidos += 2; }
+    });
+    var totalDocentesCompletaron = entries.filter(function(e){ return e.topics && e.topics.length === 2; }).length;
+    var tablaHtml = '<table class="sst-rtable"><thead><th>Docente</th><th>Facultad</th><th>Grupo</th><th>Temas elegidos (mejor puntaje)</th><th>Puntaje</th><th>Estado</th></thead><tbody>';
+    tablaHtml += entries.map(function(e){
+      var done = e.topics && e.topics.length === 2;
+      var fc   = FAC_COLORS[e.faculty];
+      var totalScore = e.totalScore || 0;
+      return '<tr><td style="font-weight:500">' + e.name + '</td><td><span class="sst-badge ' + fc.badgeCls + '">' + e.faculty + '</span></td><td style="color:var(--gray-400)">' + (e.group || '—') + '</td><td>' + (done ? e.topics.map(function(t,i){
+        var ts = e.topicsScores ? e.topicsScores[i] : '—';
+        return '<div class="sst-top-topic"><span class="sst-top-num">' + (i+1) + '.</span><span style="font-size:13px">' + (t.length > 45 ? t.substring(0,42) + '…' : t) + '</span><span class="sst-score-pill" style="margin-left:8px;flex-shrink:0">' + ts + ' pts</span></div>';
+      }).join('') : '<span style="color:var(--gray-400);font-style:italic">Sin evaluar</span>') + '</td><td><span class="sst-score-pill">' + totalScore + ' / 40</span></td><td>' + (done ? '<span class="sst-chip-done"><i class="ti ti-check"></i> Completado</span>' : '<span class="sst-chip-pend"><i class="ti ti-clock"></i> Pendiente</span>') + '</td>';
+    }).join('');
+    tablaHtml += '</tbody></table>';
+    tablaHtml += '<div style="margin-top: 20px; padding: 10px 14px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--gray-600);">';
+    tablaHtml += '<span><strong style="color: var(--gray-900);">' + totalTemasEscogidos + '</strong> temas escogidos</span>';
+    tablaHtml += '<span><strong style="color: var(--gray-900);">' + totalDocentesCompletaron + '</strong>/' + entries.length + ' docentes</span>';
+    tablaHtml += '</div>';
+    body.innerHTML = tablaHtml;
+  }
+
+  window.sstFilterResults = function(f, el) { 
+    document.querySelectorAll('.sst-nav-tab').forEach(function(t){ t.classList.remove('active'); }); 
+    el.classList.add('active'); 
+    renderResults(f); 
+  };
+
+  function showModal(type, title, bodyText, actions) {
+    var iconEl = document.getElementById('sst-modal-icon');
+    iconEl.innerHTML  = type === 'ok' ? '<i class="ti ti-check"></i>' : '<i class="ti ti-help"></i>';
+    iconEl.className  = 'sst-modal-icon ' + (type === 'ok' ? 'sst-modal-icon-ok' : 'sst-modal-icon-q');
+    document.getElementById('sst-modal-title').textContent = title;
+    document.getElementById('sst-modal-body').innerHTML = bodyText;
+    var actsContainer = document.getElementById('sst-modal-acts');
+    if (actions) {
+      actsContainer.innerHTML = actions.map(function(a){ return '<button class="' + a.cls + '" onclick="' + a.fn + '">' + a.label + '</button>'; }).join('');
+    } else {
+      actsContainer.innerHTML = '<button class="sst-btn sst-btn-primary" onclick="closeModal()">Cerrar</button>';
+    }
+    document.getElementById('sst-modal-overlay').classList.add('open');
+  }
+
+  window.closeModal = function() { document.getElementById('sst-modal-overlay').classList.remove('open'); };
+  window.sstRenderResults = renderResults;
+})();
+</script>
+</body>
+</html>
